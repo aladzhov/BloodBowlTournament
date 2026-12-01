@@ -4,6 +4,7 @@ import {
   HostListener,
   Output,
   ChangeDetectionStrategy,
+  signal,
 } from '@angular/core';
 import { RankingEntry, Tournament } from './app-data.model';
 import { getCoachCardPath } from './coach-card.data';
@@ -58,12 +59,54 @@ export class MainTabComponent {
   ];
 
   readonly title = 'Bulgarian Blood Bowl Cup';
-  readonly season = '2026';
+  readonly season = new Date().getFullYear().toString();
+  readonly standingsYears = [2026, 2027];
+  readonly selectedStandingsYear = signal(this.getInitialStandingsYear());
 
   readonly standingsEntries = standingsEntries;
   readonly allTournaments = allTournaments;
 
   selectedFeatureImage: Pick<FeatureCard, 'title' | 'imageSrc' | 'imageAlt'> | null = null;
+
+  selectStandingsYear(year: number): void {
+    if (this.standingsYears.includes(year)) {
+      this.selectedStandingsYear.set(year);
+    }
+  }
+
+  onStandingsTabKeydown(event: KeyboardEvent, year: number): void {
+    const currentIndex = this.standingsYears.indexOf(year);
+    let nextIndex: number;
+
+    switch (event.key) {
+      case 'ArrowRight':
+        nextIndex = (currentIndex + 1) % this.standingsYears.length;
+        break;
+      case 'ArrowLeft':
+        nextIndex = (currentIndex - 1 + this.standingsYears.length) % this.standingsYears.length;
+        break;
+      case 'Home':
+        nextIndex = 0;
+        break;
+      case 'End':
+        nextIndex = this.standingsYears.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    this.selectStandingsYear(this.standingsYears[nextIndex]);
+    (event.currentTarget as HTMLButtonElement).parentElement
+      ?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+      .item(nextIndex)
+      ?.focus();
+  }
+
+  private getInitialStandingsYear(): number {
+    const currentYear = new Date().getFullYear();
+    return this.standingsYears.filter((year) => year <= currentYear).at(-1) ?? this.standingsYears[0];
+  }
 
   get standings(): RankedEntry[] {
     return [...this.standingsEntries]

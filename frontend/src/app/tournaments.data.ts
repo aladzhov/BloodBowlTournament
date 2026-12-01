@@ -54,10 +54,10 @@ export const allTournaments: Tournament[] = [
     location: 'Mox Games, Sofia',
     dates: '13 December 2026',
     format: 'Sevens',
-    url: 'https://tourplay.net/en/blood-bowl/rosette/news',
+    url: 'https://tourplay.net/en/blood-bowl/rosette',
     sponsors: [{
       logo: "ladwine.png",
-      url: "https://www.facebook.com/profile.php?id=61594973502143"
+      url: "https://ladwine.eu/home"
     }]
   },
   {

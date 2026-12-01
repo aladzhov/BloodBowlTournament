@@ -25,10 +25,10 @@ export class App implements OnInit {
   private readonly siteUrl = 'https://www.bgbb.eu';
   private readonly seoSiteName = 'Blood Bowl Bulgaria';
   private readonly defaultCoach = rankedBulgarianCoachEntries[0]?.coach ?? null;
-  title = 'Bulgarian Blood Bowl Cup';
-  season = '2026';
+  title = 'Blood Bowl in Bulgaria';
+  season = new Date().getFullYear().toString();
   private readonly defaultDescription =
-    'Blood Bowl Bulgaria: follow the Bulgarian Blood Bowl Cup 2026 with season standings, tournament dates, prizes, rules, and Bulgarian Fumbbl team rosters.';
+    'A site dedicated to Blood Bowl in Bulgaria.';
 
   readonly tabs: TabDefinition[] = [
     { id: 'main', label: 'Cup' },

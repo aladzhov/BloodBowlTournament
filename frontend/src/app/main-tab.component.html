@@ -78,55 +78,91 @@
     </div>
 
     <div class="section-heading">
-      <h2 class="heading-flag-red">Season Standings {{ season }}</h2>
-      @if (latestTrackedPastTournament; as latestTournament) {
-        <p class="section-subtitle">Updated after {{ latestTournament.name }}</p>
-      }
+      <h2 class="heading-flag-red">Season Standings</h2>
       <div class="section-rule red"></div>
     </div>
 
-    <div class="card standings-card">
-      <div class="table-wrapper">
-        <table class="standings-table">
-          <thead>
-            <tr>
-              <th style="width: 5%">#</th>
-              <th style="width: 50%">Coach</th>
-              <th style="width: 15%">Points</th>
-              <th style="width: 15%">Touchdowns</th>
-              <th style="width: 15%">Casualties</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (entry of standings; track entry.rank) {
-              <tr>
-                <td data-label="#">{{ entry.rank }}</td>
-                <td data-label="Coach">
-                  <span class="coach-with-flag">
-                    <span class="coach-rank">#{{ entry.rank }}</span>
-                    <span class="coach-flag" [attr.aria-label]="entry.country.toUpperCase() + ' flag'">{{ getFlagEmoji(entry.country) }}</span>
-                    @if (hasCoachInterview(entry.coach)) {
-                      <a
-                        class="coach-name coach-interview-link"
-                        [href]="coachInterviewHref(entry.coach)"
-                        [attr.aria-label]="'Open coach interview for ' + entry.coach"
-                        (click)="onCoachInterviewLinkClick($event, entry.coach)">
-                        {{ entry.coach }}
-                      </a>
-                    } @else {
-                      <span class="coach-name">{{ entry.coach }}</span>
-                    }
-                  </span>
-                </td>
-                <td class="desktop-stat-cell" data-label="Points">{{ entry.points }}</td>
-                <td class="desktop-stat-cell" data-label="Touchdowns">{{ entry.touchdowns }}</td>
-                <td class="desktop-stat-cell" data-label="Casualties">{{ entry.casualties }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+    <div class="standings-year-tabs" role="tablist" aria-label="Standings by year">
+      @for (year of standingsYears; track year) {
+        <button
+          type="button"
+          role="tab"
+          class="standings-year-tab"
+          [class.active]="selectedStandingsYear() === year"
+          [attr.aria-selected]="selectedStandingsYear() === year"
+          [attr.aria-controls]="'standings-panel-' + year"
+          [attr.id]="'standings-tab-' + year"
+          [attr.tabindex]="selectedStandingsYear() === year ? 0 : -1"
+          (click)="selectStandingsYear(year)"
+          (keydown)="onStandingsTabKeydown($event, year)">
+          {{ year }}
+        </button>
+      }
     </div>
+
+    @if (selectedStandingsYear() === 2026) {
+      <div
+        id="standings-panel-2026"
+        class="standings-panel"
+        role="tabpanel"
+        aria-labelledby="standings-tab-2026"
+        tabindex="0">
+        @if (latestTrackedPastTournament; as latestTournament) {
+          <p class="section-subtitle">Updated after {{ latestTournament.name }}</p>
+        }
+        <div class="card standings-card">
+          <div class="table-wrapper">
+            <table class="standings-table">
+              <thead>
+              <tr>
+                <th style="width: 5%">#</th>
+                <th style="width: 50%">Coach</th>
+                <th style="width: 15%">Points</th>
+                <th style="width: 15%">Touchdowns</th>
+                <th style="width: 15%">Casualties</th>
+              </tr>
+              </thead>
+              <tbody>
+                @for (entry of standings; track entry.rank) {
+                  <tr>
+                    <td data-label="#">{{ entry.rank }}</td>
+                    <td data-label="Coach">
+                      <span class="coach-with-flag">
+                        <span class="coach-rank">#{{ entry.rank }}</span>
+                        <span class="coach-flag" [attr.aria-label]="entry.country.toUpperCase() + ' flag'">{{ getFlagEmoji(entry.country) }}</span>
+                        @if (hasCoachInterview(entry.coach)) {
+                          <a
+                            class="coach-name coach-interview-link"
+                            [href]="coachInterviewHref(entry.coach)"
+                            [attr.aria-label]="'Open coach interview for ' + entry.coach"
+                            (click)="onCoachInterviewLinkClick($event, entry.coach)">
+                            {{ entry.coach }}
+                          </a>
+                        } @else {
+                          <span class="coach-name">{{ entry.coach }}</span>
+                        }
+                      </span>
+                    </td>
+                    <td class="desktop-stat-cell" data-label="Points">{{ entry.points }}</td>
+                    <td class="desktop-stat-cell" data-label="Touchdowns">{{ entry.touchdowns }}</td>
+                    <td class="desktop-stat-cell" data-label="Casualties">{{ entry.casualties }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div
+        id="standings-panel-2027"
+        class="standings-panel card standings-card standings-placeholder"
+        role="tabpanel"
+        aria-labelledby="standings-tab-2027"
+        tabindex="0">
+        In 2027 the Cup standings will be tracked in <a href="https://tourplay.net/en/blood-bowl/series/bulgarian-tournament-series-2027" target="_blank" >Bulgarian Tournament Series 2027</a> in Tourplay
+      </div>
+    }
 
     <div class="section-heading">
       <h2 class="heading-flag-green">Past Events</h2>
@@ -260,4 +296,3 @@
     <p>Blood Bowl is a trademark of Games Workshop Ltd.</p>
   </div>
 </footer>
-
